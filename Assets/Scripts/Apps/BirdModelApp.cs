@@ -5,7 +5,8 @@ using UnityEngine;
 /// <summary>
 /// 3D Bird Model アプリ（仕様書 v0.2 の5-4）。
 /// 鳥の模型をドラッグで回して見る。鳥がくわえている手紙の裏がこちらを 0.3 秒向いたら「見つけた」ことにして、
-/// 下に「手紙の裏に書かれた数字」を出す（これがロッカーの番号。一度見つけたら、次からは最初から出ている）
+/// 下に「手紙の裏に書かれた数字」を出す（これがロッカーの番号）。
+/// 下の数字は、アプリを開くたびに消える。開くたびに鳥を回して、もう一度見つけると出る（何回でも見られる）
 /// 手紙の裏の文字はシーンの 3D の置き場にあるので、プレハブにして参照が外れたときは、名前（LetterBack）で探す
 /// </summary>
 public class BirdModelApp : AppBase
@@ -27,9 +28,10 @@ public class BirdModelApp : AppBase
     private const string LetterBackName = "LetterBack";
 
     private float _facingTime;
+    private bool _isShown;
 
     /// <summary>
-    /// 開いたら、向きを戻して番号を書き込み、もう見つけていれば数字を出しておく
+    /// 開いたら、向きを戻して番号を書き込み、下の数字は消しておく（もう一度見つけたら出る）
     /// </summary>
     protected override void OnOpened()
     {
@@ -38,7 +40,8 @@ public class BirdModelApp : AppBase
         string number = GameProgress.Codes.LetterNumber;
         _letterNumberText.text = string.Join(" ", number.ToCharArray());
         _readoutNumberText.text = number;
-        _readout.SetActive(GameProgress.HasFlag(ProgressFlag.LetterNumberFound));
+        _readout.SetActive(false);
+        _isShown = false;
 
         _viewer.SnapToBase();
         _facingTime = 0f;
@@ -71,7 +74,7 @@ public class BirdModelApp : AppBase
     /// </summary>
     private void Update()
     {
-        if (_letterNumberText == null || GameProgress.HasFlag(ProgressFlag.LetterNumberFound))
+        if (_letterNumberText == null || _isShown)
         {
             return;
         }
@@ -103,11 +106,16 @@ public class BirdModelApp : AppBase
     }
 
     /// <summary>
-    /// 番号を見つけた：進行状況に残して、下に数字を出す
+    /// 番号を見つけた：進行状況に残して（1回目だけ。謎が解けた音もこのとき）、下に数字を出す
     /// </summary>
     private void Find()
     {
-        GameProgress.SetFlag(ProgressFlag.LetterNumberFound);
+        _isShown = true;
+
+        if (!GameProgress.HasFlag(ProgressFlag.LetterNumberFound))
+        {
+            GameProgress.SetFlag(ProgressFlag.LetterNumberFound);
+        }
 
         _readout.SetActive(true);
         _readout.transform.localScale = Vector3.one * 0.9f;
