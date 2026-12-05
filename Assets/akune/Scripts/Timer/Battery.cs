@@ -24,7 +24,7 @@ public class Battery : MonoBehaviour
     [SerializeField] private float _spentAlpha = 0.14f;
     [SerializeField] private float _fadeDuration = 0.35f;
 
-    [Header("この%以下になったら点滅する（仕様書 3-1：5%）")]
+    [Header("この%以下になったら点滅し、残りわずかの通知も出る（仕様書 3-1：5%）")]
     [SerializeField] private int _lowPercent = 5;
 
     [Header("5%以下の時のバッテリー点滅の秒数")]
@@ -39,6 +39,16 @@ public class Battery : MonoBehaviour
     /// 今表示している %
     /// </summary>
     public int Percent => _shownPercent;
+
+    /// <summary>
+    /// Timer から計算した、今この瞬間の %（表示の更新を待たない）
+    /// </summary>
+    public int CurrentPercent => CalculatePercent();
+
+    /// <summary>
+    /// 残りわずかか（_lowPercent 以下。0% は除く）。% の点滅と、PhoneEffects の通知の両方がこれを見る
+    /// </summary>
+    public bool IsLow => IsLowPercent(CurrentPercent);
 
     /// <summary>
     /// 最初の表示をすぐに出す（アニメーションなし）
@@ -91,9 +101,7 @@ public class Battery : MonoBehaviour
         _blinkTween?.Kill();
         _blinkTween = null;
 
-        var color = _percentText.color;
-        color.a = 1f;
-        _percentText.color = color;
+        _percentText.SetAlpha(1f);
     }
 
     /// <summary>
@@ -102,6 +110,14 @@ public class Battery : MonoBehaviour
     private int CalculatePercent()
     {
         return Mathf.CeilToInt(_timer.RemainingRate * _startPercent);
+    }
+
+    /// <summary>
+    /// その % が残りわずかか（0% は除く）
+    /// </summary>
+    private bool IsLowPercent(int percent)
+    {
+        return percent > 0 && percent <= _lowPercent;
     }
 
     /// <summary>
@@ -128,9 +144,7 @@ public class Battery : MonoBehaviour
             }
             else
             {
-                Color color = bar.color;
-                color.a = alpha;
-                bar.color = color;
+                bar.SetAlpha(alpha);
             }
         }
 
@@ -147,7 +161,7 @@ public class Battery : MonoBehaviour
             return;
         }
 
-        bool isLow = percent > 0 && percent <= _lowPercent;
+        bool isLow = IsLowPercent(percent);
 
         if (isLow && _blinkTween == null)
         {

@@ -28,12 +28,9 @@ public class ScreenPopIn : MonoBehaviour
     private void OnEnable()
     {
         transform.DOKill();
-        _canvasGroup.DOKill();
-
         transform.localScale = Vector3.one * _startScale;
-        _canvasGroup.alpha = 0f;
-
         transform.DOScale(1f, _duration).SetEase(Ease.OutCubic).SetLink(gameObject);
-        _canvasGroup.DOFade(1f, _duration).SetEase(Ease.OutCubic).SetLink(gameObject);
+
+        _canvasGroup.FadeIn(_duration).SetEase(Ease.OutCubic);
     }
 }

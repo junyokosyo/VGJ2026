@@ -14,9 +14,21 @@ public class SaveData
     public const int CurrentVersion = 1;
 
     /// <summary>
-    /// メモの最初の並び（シャッフル済み）。id：a=9月 b=10月 c=11月 d=12月
+    /// メモの最初の並び（11月・9月・12月・10月。id は PuzzleCodes.MemoIds）
     /// </summary>
-    public static readonly string[] DefaultMemoOrder = { "c", "a", "d", "b" };
+    public static readonly string[] DefaultMemoOrder =
+    {
+        PuzzleCodes.MemoIds[2],
+        PuzzleCodes.MemoIds[0],
+        PuzzleCodes.MemoIds[3],
+        PuzzleCodes.MemoIds[1],
+    };
+
+    /// <summary>
+    /// Email のタブの名前（保存する文字）
+    /// </summary>
+    public const string InboxTab = "inbox";
+    public const string DraftsTab = "drafts";
 
     // JsonUtility で保存するため public フィールドにしている（データ専用のクラス）
 
@@ -34,8 +46,8 @@ public class SaveData
     /// <summary>メモの並び順（id の並び）</summary>
     public string[] MemoOrder = (string[])DefaultMemoOrder.Clone();
 
-    /// <summary>Email で開いていたタブ（"inbox" か "drafts"）</summary>
-    public string EmailTab = "inbox";
+    /// <summary>Email で開いていたタブ（InboxTab か DraftsTab）</summary>
+    public string EmailTab = InboxTab;
 
     /// <summary>妻に送った番号（まだなら空）</summary>
     public string SentNumber = "";

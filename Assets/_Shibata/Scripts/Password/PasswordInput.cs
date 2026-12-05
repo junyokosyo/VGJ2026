@@ -15,7 +15,7 @@ public class PasswordInput : MonoBehaviour, IPointerDownHandler
     /// </summary>
     public static Action<int> OnClicked;
 
-    [Header("このボタンの数字"), Range(0, 9)]
+    [Header("このボタンの数字"), Range(0, PuzzleCodes.MaxDigit)]
     [SerializeField] private int _id;
 
     [Header("参照")]
@@ -32,12 +32,11 @@ public class PasswordInput : MonoBehaviour, IPointerDownHandler
             return;
         }
 
-        foreach (ButtonData data in _dataBase.PicturePasswords)
+        Sprite sprite = _dataBase.GetButtonSprite(_id);
+
+        if (sprite != null)
         {
-            if (data.ID == _id && data.ImageSprite != null)
-            {
-                GetComponent<Image>().sprite = data.ImageSprite;
-            }
+            GetComponent<Image>().sprite = sprite;
         }
     }
 

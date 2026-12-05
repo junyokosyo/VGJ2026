@@ -34,15 +34,6 @@ public class GalleryApp : AppBase
     [Header("写真を大きく見る画面")]
     [SerializeField] private GalleryViewer _viewer;
 
-    [Header("写真の説明文の予備（9・10・11・12月）。ふだんは AnswerDatabase の Messages の文を使う")]
-    [SerializeField] private string[] _captions =
-    {
-        "公園で一緒に歩いている。",
-        "カメラを持つ手が写っている。",
-        "ベンチで休んでいる。",
-        "ブレていたり、うまく撮れていない写真。",
-    };
-
     [Header("小さい写真の後ろの色（写真がないときに見える）")]
     [SerializeField] private Color _thumbnailBackColor = new Color32(0x1b, 0x1e, 0x26, 0xff);
 
@@ -54,10 +45,14 @@ public class GalleryApp : AppBase
 
     [Header("小さい写真の左上の日付（文字の大きさ・アウトラインの太さ（ピクセル）・アウトラインの色）")]
     [SerializeField] private float _dayFontSize = 22f;
+    [SerializeField] private bool _showDays = true;
     [SerializeField, Range(0f, 4f)] private float _dayOutlinePixels = 1.6f;
     [SerializeField] private Color _dayOutlineColor = new Color32(0, 0, 0, 220);
 
     private const int MaxStoryPhotos = 2;
+
+    // 写真の日付を決めるときの年（物語の年。2026年で固定）
+    private const int PhotoYear = 2026;
 
     private readonly List<Sprite> _photos = new();
     private readonly List<int> _photoMonths = new();
@@ -92,11 +87,11 @@ public class GalleryApp : AppBase
 
         for (int i = 0; i < parents.Length; i++)
         {
-            int month = 9 + i;
+            int month = PuzzleCodes.MonthOf(i);
             int count = GameProgress.Codes.PhotoCounts[i];
-            string caption = GetCaption(month, i);
+            string caption = _dataBase.GetStory(month);
 
-            ClearChildren(parents[i]);
+            parents[i].DestroyChildren();
 
             List<PhotoSlot> slots = MakeMonthSlots(month, count, random, poolBag);
             List<int> days = MakeDays(month, slots.Count);
@@ -165,7 +160,10 @@ public class GalleryApp : AppBase
             fitter.aspectRatio = sprite.rect.width / sprite.rect.height;
         }
 
-        CreateDayLabel(photo.transform, day);
+        if (_showDays)
+        {
+            CreateDayLabel(photo.transform, day);
+        }
 
         if (_viewer == null)
         {
@@ -286,7 +284,7 @@ public class GalleryApp : AppBase
     /// </summary>
     private static List<int> MakeDays(int month, int count)
     {
-        int daysInMonth = System.DateTime.DaysInMonth(2026, month);
+        int daysInMonth = System.DateTime.DaysInMonth(PhotoYear, month);
         System.Random random = new System.Random(GetLayoutSeed() + month * 97);
         List<int> all = new();
 
@@ -295,7 +293,7 @@ public class GalleryApp : AppBase
             all.Add(day);
         }
 
-        Shuffle(all, random);
+        all.Shuffle(random);
         List<int> days = all.GetRange(0, Mathf.Min(count, all.Count));
         days.Sort();
 
@@ -305,23 +303,6 @@ public class GalleryApp : AppBase
         }
 
         return days;
-    }
-
-    /// <summary>
-    /// その月の写真の説明文。AnswerDatabase の Messages（月ごとの Story）を使う。
-    /// 空なら、このコンポーネントの Captions（デモ v0.27 の文）を使う
-    /// </summary>
-    private string GetCaption(int month, int monthIndex)
-    {
-        foreach (Message message in _dataBase.Messages)
-        {
-            if (message.Month == month && !string.IsNullOrEmpty(message.Story))
-            {
-                return message.Story;
-            }
-        }
-
-        return monthIndex < _captions.Length ? _captions[monthIndex] : string.Empty;
     }
 
     /// <summary>
@@ -341,7 +322,7 @@ public class GalleryApp : AppBase
     {
         List<PhotoSlot> slots = new();
 
-        foreach (Sprite story in GetStorySprites(month))
+        foreach (Sprite story in _dataBase.GetStorySprites(month))
         {
             if (slots.Count >= Mathf.Min(count, MaxStoryPhotos))
             {
@@ -356,7 +337,7 @@ public class GalleryApp : AppBase
             slots.Add(new PhotoSlot { Sprite = DrawFromPool(random, poolBag), IsStory = false });
         }
 
-        Shuffle(slots, random);
+        slots.Shuffle(random);
         SeparateSamePhotos(slots);
         return slots;
     }
@@ -374,7 +355,7 @@ public class GalleryApp : AppBase
         if (poolBag.Count == 0)
         {
             poolBag.AddRange(_poolSprites);
-            Shuffle(poolBag, random);
+            poolBag.Shuffle(random);
         }
 
         Sprite sprite = poolBag[poolBag.Count - 1];
@@ -406,18 +387,6 @@ public class GalleryApp : AppBase
     }
 
     /// <summary>
-    /// リストの中身を混ぜる
-    /// </summary>
-    private static void Shuffle<T>(List<T> list, System.Random random)
-    {
-        for (int i = list.Count - 1; i > 0; i--)
-        {
-            int j = random.Next(i + 1);
-            (list[i], list[j]) = (list[j], list[i]);
-        }
-    }
-
-    /// <summary>
     /// 並びを決める元の数（暗証番号から作るので、新しいゲームになるまで変わらない）
     /// </summary>
     private static int GetLayoutSeed()
@@ -436,42 +405,5 @@ public class GalleryApp : AppBase
         }
 
         return seed;
-    }
-
-    /// <summary>
-    /// その月の「話に関わる写真」（AnswerDatabase に登録された写真。空の枠は飛ばす）
-    /// </summary>
-    private List<Sprite> GetStorySprites(int month)
-    {
-        List<Sprite> sprites = new();
-
-        foreach (ConfirmedSprite confirmed in _dataBase.confirmedSprites)
-        {
-            if (confirmed.Month != month)
-            {
-                continue;
-            }
-
-            foreach (Sprite sprite in confirmed.Sprite)
-            {
-                if (sprite != null)
-                {
-                    sprites.Add(sprite);
-                }
-            }
-        }
-
-        return sprites;
-    }
-
-    /// <summary>
-    /// 前に並べた写真を消す（開くたびに増えないように）
-    /// </summary>
-    private void ClearChildren(Transform parent)
-    {
-        foreach (Transform child in parent)
-        {
-            Destroy(child.gameObject);
-        }
     }
 }

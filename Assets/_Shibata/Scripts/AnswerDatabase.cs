@@ -28,8 +28,66 @@ public class AnswerDatabase : ScriptableObject
     /// <summary>
     /// Memo の4枚のメモの文章（9〜12月に1枚ずつ）
     /// </summary>
-    [Header("メモアプリの文章（9〜12月）")]
+    [Header("メモアプリの文章（9〜12月）。Gallery の写真の説明文にも使う")]
     public List<Message> Messages;
+
+    /// <summary>
+    /// その月のメモの文章（登録がなければ空）。Memo のメモと Gallery の説明文の両方で使う
+    /// </summary>
+    public string GetStory(int month)
+    {
+        foreach (Message message in Messages)
+        {
+            if (message.Month == month && !string.IsNullOrEmpty(message.Story))
+            {
+                return message.Story;
+            }
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// その月の「話に関わる写真」（confirmedSprites に登録された写真。空の枠は飛ばす）
+    /// </summary>
+    public List<Sprite> GetStorySprites(int month)
+    {
+        List<Sprite> sprites = new();
+
+        foreach (ConfirmedSprite confirmed in confirmedSprites)
+        {
+            if (confirmed.Month != month)
+            {
+                continue;
+            }
+
+            foreach (Sprite sprite in confirmed.Sprite)
+            {
+                if (sprite != null)
+                {
+                    sprites.Add(sprite);
+                }
+            }
+        }
+
+        return sprites;
+    }
+
+    /// <summary>
+    /// 数字ボタンの画像（登録がない・画像が空なら null）
+    /// </summary>
+    public Sprite GetButtonSprite(int id)
+    {
+        foreach (ButtonData data in PicturePasswords)
+        {
+            if (data.ID == id && data.ImageSprite != null)
+            {
+                return data.ImageSprite;
+            }
+        }
+
+        return null;
+    }
 }
 
 /// <summary>
@@ -38,7 +96,7 @@ public class AnswerDatabase : ScriptableObject
 [System.Serializable]
 public class Message
 {
-    [Header("何月のメモか"), Range(9, 12)]
+    [Header("何月のメモか"), Range(PuzzleCodes.FirstMonth, PuzzleCodes.LastMonth)]
     public int Month;
 
     [Header("文章"), TextArea]
@@ -51,7 +109,7 @@ public class Message
 [System.Serializable]
 public class ConfirmedSprite
 {
-    [Header("月"), Range(1, 12)]
+    [Header("月"), Range(PuzzleCodes.FirstMonth, PuzzleCodes.LastMonth)]
     public int Month;
     public List<Sprite> Sprite;
 }
@@ -65,7 +123,7 @@ public class ButtonData
     [Header("数字の画像")]
     public Sprite ImageSprite;
 
-    [Header("画像の数字"), Range(0, 9)]
+    [Header("画像の数字"), Range(0, PuzzleCodes.MaxDigit)]
     public int ID;
 }
 

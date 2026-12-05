@@ -4,15 +4,12 @@ using UnityEngine.UI;
 /// <summary>
 /// 進行状況のフラグに合わせて、Image の絵を差し替える部品。
 /// 例：Memo のアイコン（Flag：MemoUnlocked。ロック中は鍵付きのメモ帳、解除したらふつうのメモ帳）
-/// ・ホーム画面が出るたび（OnEnable）と、フラグが立った・新しいゲームになったときに見直す
+/// ・見直すタイミングは土台の FlagView が決める（表示されたとき・フラグが立ったとき・新しいゲームになったとき）
 /// ・フラグは GameProgress に保存されるので、電池が切れて再起動しても状態が残る
 /// </summary>
 [RequireComponent(typeof(Image))]
-public class SpriteOnFlag : MonoBehaviour
+public class SpriteOnFlag : FlagView
 {
-    [Header("見るフラグ")]
-    [SerializeField] private ProgressFlag _flag;
-
     [Header("フラグが立つ前の絵（例：鍵付き）")]
     [SerializeField] private Sprite _beforeSprite;
 
@@ -22,7 +19,7 @@ public class SpriteOnFlag : MonoBehaviour
     private Image _image;
 
     /// <summary>
-    /// 自分の Image を取得する
+    /// 自分の Image を取得する（OnEnable より先に呼ばれる）
     /// </summary>
     private void Awake()
     {
@@ -30,41 +27,11 @@ public class SpriteOnFlag : MonoBehaviour
     }
 
     /// <summary>
-    /// 表示されたら今の状態に合わせて、フラグの変化を受け取れるようにする
-    /// </summary>
-    private void OnEnable()
-    {
-        GameProgress.OnFlagSet += HandleFlagSet;
-        GameProgress.OnReset += Refresh;
-        Refresh();
-    }
-
-    /// <summary>
-    /// 隠れたら登録を解除する（static なイベントなので、必ず解除する）
-    /// </summary>
-    private void OnDisable()
-    {
-        GameProgress.OnFlagSet -= HandleFlagSet;
-        GameProgress.OnReset -= Refresh;
-    }
-
-    /// <summary>
-    /// 見ているフラグが立ったときだけ見直す
-    /// </summary>
-    private void HandleFlagSet(ProgressFlag flag)
-    {
-        if (flag == _flag)
-        {
-            Refresh();
-        }
-    }
-
-    /// <summary>
     /// フラグの状態に合わせて絵を入れる（絵が空のほうは、今の絵のままにする）
     /// </summary>
-    private void Refresh()
+    protected override void Refresh()
     {
-        Sprite sprite = GameProgress.HasFlag(_flag) ? _afterSprite : _beforeSprite;
+        Sprite sprite = IsSet ? _afterSprite : _beforeSprite;
 
         if (sprite != null)
         {

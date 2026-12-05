@@ -1,4 +1,3 @@
-using DG.Tweening;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.InputSystem;
@@ -75,8 +74,7 @@ public class SettingsPanel : MonoBehaviour
         _seSlider.SetValue(SoundSettings.SeVolume);
 
         SetVisible(true);
-        _canvasGroup.alpha = 0f;
-        _canvasGroup.DOFade(1f, _fadeDuration).SetLink(gameObject);
+        _canvasGroup.FadeIn(_fadeDuration);
     }
 
     /// <summary>
@@ -98,9 +96,7 @@ public class SettingsPanel : MonoBehaviour
     private void SetVisible(bool isVisible)
     {
         _isOpen = isVisible;
-        _canvasGroup.DOKill();
-        _canvasGroup.alpha = isVisible ? 1f : 0f;
-        _canvasGroup.blocksRaycasts = isVisible;
+        _canvasGroup.SetVisible(isVisible);
         _canvasGroup.interactable = isVisible;
     }
 

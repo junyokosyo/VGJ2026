@@ -88,8 +88,7 @@ public class ResultController : MonoBehaviour
         SetTexts(ending);
         AddButtonListeners();
 
-        _phone.alpha = 0f;
-        _phone.DOFade(1f, _fadeDuration).SetLink(gameObject);
+        _phone.FadeIn(_fadeDuration);
         _phone.blocksRaycasts = true;
 
         if (_type == EndingType.True)
@@ -121,13 +120,10 @@ public class ResultController : MonoBehaviour
     private void OpenLetter()
     {
         _phone.blocksRaycasts = false;
-        _phone.DOKill();
-        _phone.DOFade(0f, _fadeDuration).SetLink(gameObject).OnComplete(() =>
+        _phone.FadeOut(_fadeDuration).OnComplete(() =>
         {
-            _lockerOpen.alpha = 0f;
-            _lockerOpen.blocksRaycasts = false;
-            _trueEndCard.alpha = 1f;
-            _trueEndCard.blocksRaycasts = true;
+            _lockerOpen.SetVisible(false);
+            _trueEndCard.SetVisible(true);
             _current = _trueEndCard;
 
             PlaceLetter();
@@ -206,8 +202,7 @@ public class ResultController : MonoBehaviour
     {
         foreach (CanvasGroup panel in new[] { _lockerOpen, _trueEndCard, _darkEnd, _record })
         {
-            panel.alpha = 0f;
-            panel.blocksRaycasts = false;
+            panel.SetVisible(false);
         }
 
         _letter.SetActive(false);
@@ -221,13 +216,11 @@ public class ResultController : MonoBehaviour
     {
         if (_current != null)
         {
-            _current.DOKill();
-            _current.DOFade(0f, _fadeDuration).SetLink(gameObject);
+            _current.FadeOut(_fadeDuration);
             _current.blocksRaycasts = false;
         }
 
-        next.DOKill();
-        next.DOFade(1f, _fadeDuration).SetLink(gameObject);
+        next.FadeIn(_fadeDuration);
         next.blocksRaycasts = true;
         _current = next;
     }

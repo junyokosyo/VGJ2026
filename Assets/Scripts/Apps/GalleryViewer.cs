@@ -73,9 +73,7 @@ public class GalleryViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         gameObject.SetActive(true);
         Show(index);
 
-        _canvasGroup.DOKill();
-        _canvasGroup.alpha = 0f;
-        _canvasGroup.DOFade(1f, _openDuration).SetLink(gameObject);
+        _canvasGroup.FadeIn(_openDuration);
 
         _frame.DOKill();
         _frame.localScale = Vector3.one * _openScale;

@@ -10099,7 +10099,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MessagingApp
   _appId: 4
-  _gameManager: {fileID: 0}
   _data: {fileID: 11400000, guid: f9c2cafcfe9dd4740a0dae6a07cbedac, type: 2}
   _chatContent: {fileID: 8628140157326499746}
   _bubbleTemplate: {fileID: 2904399207652595747}
@@ -10113,6 +10112,16 @@ MonoBehaviour:
   _historyContent: {fileID: 1224805637317321077}
   _historyPadSheet: {fileID: 8657294252368371577}
   _sendPadSheet: {fileID: 4549363443696234677}
+  _contactText: {fileID: 2263096611543141749}
+  _vaultTitleText: {fileID: 1229269341032950157}
+  _vaultButtonText: {fileID: 2974227712608634579}
+  _openedVaultTitleText: {fileID: 850433150931873564}
+  _historyTitleText: {fileID: 4441362843347909754}
+  _historyBackText: {fileID: 4841719417617547339}
+  _choiceButtonText: {fileID: 3084866645653315957}
+  _sendOpenButtonText: {fileID: 5877765860690007234}
+  _historyPadTitleText: {fileID: 2636342270503228459}
+  _sendPadTitleText: {fileID: 6034333356876176540}
 --- !u!1 &8194212020581434273
 GameObject:
   m_ObjectHideFlags: 0

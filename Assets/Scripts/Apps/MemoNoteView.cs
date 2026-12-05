@@ -1,3 +1,4 @@
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,9 +19,20 @@ public class MemoNoteView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
     [Header("色")]
     [SerializeField] private Color _normalColor = Color.white;
     [SerializeField] private Color _selectedColor = new Color(1f, 0.85f, 0.95f);
-    [SerializeField] private Color _alignedNumberColor = new Color(1f, 0.61f, 0.91f);
+    [SerializeField] private Color _alignedNumberColor = new Color(1f, 0.8235294f, 0.9607843f);
+
+    [Header("カードのふち（空ならふちなし）。正しく並んだらアクセントの色（ColorPalette）を、指定の濃さで出す")]
+    [SerializeField] private Graphic _frame;
+    [SerializeField] private Color _frameColor = new Color32(0x25, 0x2A, 0x36, 0xFF);
+    [SerializeField] private ColorPalette _palette;
+    [SerializeField, Range(0f, 1f)] private float _alignedFrameAlpha = 0.6f;
 
     private Color _normalNumberColor;
+
+    /// <summary>
+    /// 正しく並んだときのふちの色（ColorPalette がつながっていなければ、ふだんのふちの色のまま）
+    /// </summary>
+    private Color AlignedFrameColor => _palette != null ? _palette.AccentWithAlpha(_alignedFrameAlpha) : _frameColor;
     private MemoApp _memoApp;
     private int _index = -1;
 
@@ -87,5 +99,22 @@ public class MemoNoteView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         _numberText.color = isAligned ? _alignedNumberColor : _normalNumberColor;
         _storyText.text = story;
         _background.color = isSelected ? _selectedColor : _normalColor;
+
+        if (_frame != null)
+        {
+            _frame.color = isAligned ? AlignedFrameColor : _frameColor;
+        }
+    }
+
+    /// <summary>
+    /// 4枚が正しい順にそろった瞬間の合図（数字がポンとはねる）。MemoApp が、そろった瞬間に1回だけ呼ぶ
+    /// </summary>
+    /// <param name="delay">はねるまでの待ち時間（上から順にずらす）</param>
+    public void PlayAligned(float delay)
+    {
+        RectTransform number = _numberText.rectTransform;
+        number.DOKill(true);
+        number.localScale = Vector3.one;
+        number.DOPunchScale(Vector3.one * 0.35f, 0.45f, 6, 0.6f).SetDelay(delay).SetLink(gameObject);
     }
 }

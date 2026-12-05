@@ -63,8 +63,6 @@ public class EndingData : ScriptableObject
     public string OpenLetter = "手紙をひらく";
 
     [Header("共通の文字")]
-    public string Title = "件名なし。";
-    public string RebootFormat = "再起動 {0}回";
     public string ClosePhone = "スマートフォンを閉じる";
     public string RecordFormat = "あなたの記録　再起動 {0}回";
     public string Again = "はじめから遊ぶ";

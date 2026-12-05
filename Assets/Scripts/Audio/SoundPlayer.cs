@@ -24,7 +24,7 @@ using UnityEngine.SceneManagement;
 public class SoundPlayer : MonoBehaviour
 {
     private const string ResourcePath = "SoundPlayer";
-    private const string TitleSceneName = "Title";
+    private const string TitleSceneName = nameof(GameScene.Title);
     private const float TitleFadeSeconds = 0.6f;
     private const float EndingFadeSeconds = 3f;
     private const float PreviewFadeSeconds = 0.5f;

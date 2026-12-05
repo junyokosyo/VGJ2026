@@ -1,36 +1,30 @@
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
 
-[RequireComponent(typeof(Button))]
-public class LetterButton : MonoBehaviour
+/// <summary>
+/// 封筒を押すと、封筒が消えて手紙の中身が出る（芝田さんのもの。ボタンの登録・解除は土台の ButtonBehaviour が行う）
+/// </summary>
+public class LetterButton : ButtonBehaviour
 {
     [SerializeField]
     private CanvasGroup _contentsLatters;
     private CanvasGroup _latter;
-    private Button _button;
-    private void Awake()
+
+    protected override void Awake()
     {
-        _button = GetComponent<Button>();
+        base.Awake();
         _latter = GetComponent<CanvasGroup>();
     }
 
     private void Start()
     {
-        _button.onClick.AddListener(OnOpen);
-
         _contentsLatters.alpha = 0;
         _contentsLatters.blocksRaycasts = false;
     }
 
-    private void OnDestroy()
-    {
-        _button.onClick.RemoveListener(OnOpen);
-    }
-
-    void OnOpen()
+    protected override void OnClick()
     {
         _latter.DOFade(0, 1);
-        _contentsLatters.DOFade(1, 1).OnComplete(()=> _contentsLatters.blocksRaycasts = true);
+        _contentsLatters.DOFade(1, 1).OnComplete(() => _contentsLatters.blocksRaycasts = true);
     }
 }

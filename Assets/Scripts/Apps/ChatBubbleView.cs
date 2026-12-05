@@ -14,8 +14,8 @@ public class ChatBubbleView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _text;
 
     [Header("色")]
-    [SerializeField] private Color _mineColor = new Color(1f, 0.61f, 0.91f);
-    [SerializeField] private Color _theirColor = new Color(0.92f, 0.92f, 0.94f);
+    [SerializeField] private Color _mineColor = new Color(0.2f, 0.26666668f, 0.37254903f);
+    [SerializeField] private Color _theirColor = new Color(0.11372549f, 0.12941177f, 0.17254902f);
 
     [Header("テキストのサイズ")]
     [SerializeField] private int _maxTextWidth = 440;

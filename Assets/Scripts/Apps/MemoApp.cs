@@ -10,21 +10,19 @@ using UnityEngine;
 /// </summary>
 public class MemoApp : AppBase
 {
-    // メモの id（a=9月 b=10月 c=11月 d=12月）。GameProgress のメモの並びはこの id で保存している
-    private static readonly string[] NoteIds = { "a", "b", "c", "d" };
-
     [Header("画面")]
     [SerializeField] private GameObject _lockPanel;
     [SerializeField] private GameObject _notesPanel;
 
     [Header("メモ4枚（上から順に。並び位置 0〜3）")]
-    [SerializeField] private MemoNoteView[] _noteViews = new MemoNoteView[4];
+    [SerializeField] private MemoNoteView[] _noteViews = new MemoNoteView[PuzzleCodes.MonthCount];
 
     [Header("参照")]
     [SerializeField] private AnswerDatabase _dataBase;
 
     private int _selectedIndex = -1;
     private int _dragIndex = -1;
+    private bool _wasAligned;
 
     /// <summary>
     /// メモ4枚に、自分と並び位置を教える（ドラッグを受け取れるようにする）
@@ -44,6 +42,7 @@ public class MemoApp : AppBase
     {
         _selectedIndex = -1;
         _dragIndex = -1;
+        _wasAligned = GameProgress.HasFlag(ProgressFlag.MemoUnlocked) && IsAligned(GameProgress.MemoOrder);
         Refresh();
     }
 
@@ -172,12 +171,25 @@ public class MemoApp : AppBase
 
         for (int i = 0; i < _noteViews.Length; i++)
         {
-            int noteIndex = System.Array.IndexOf(NoteIds, order[i]);
+            int noteIndex = System.Array.IndexOf(PuzzleCodes.MemoIds, order[i]);
             int number = GameProgress.Codes.MemoNumbers[noteIndex];
-            string story = GetStory(9 + noteIndex);
+            string story = _dataBase.GetStory(PuzzleCodes.MonthOf(noteIndex));
             bool isPicked = i == _selectedIndex || i == _dragIndex;
             _noteViews[i].Show(number, story, isPicked, isAligned);
         }
+
+        // 正しい順にそろった瞬間だけ、数字を上から順にはねさせる
+        if (isAligned && !_wasAligned)
+        {
+            for (int i = 0; i < _noteViews.Length; i++)
+            {
+                _noteViews[i].PlayAligned(i * 0.08f);
+            }
+
+            SoundPlayer.PlaySe(SeKind.Solve);
+        }
+
+        _wasAligned = isAligned;
     }
 
     /// <summary>
@@ -185,30 +197,14 @@ public class MemoApp : AppBase
     /// </summary>
     private bool IsAligned(string[] order)
     {
-        for (int i = 0; i < NoteIds.Length; i++)
+        for (int i = 0; i < PuzzleCodes.MemoIds.Length; i++)
         {
-            if (order[i] != NoteIds[i])
+            if (order[i] != PuzzleCodes.MemoIds[i])
             {
                 return false;
             }
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// その月のメモの文章（データになければ空）
-    /// </summary>
-    private string GetStory(int month)
-    {
-        foreach (Message message in _dataBase.Messages)
-        {
-            if (message.Month == month)
-            {
-                return message.Story;
-            }
-        }
-
-        return "";
     }
 }

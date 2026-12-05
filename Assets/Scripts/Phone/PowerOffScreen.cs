@@ -1,4 +1,3 @@
-using DG.Tweening;
 using UnityEngine;
 
 /// <summary>
@@ -36,9 +35,7 @@ public class PowerOffScreen : MonoBehaviour
     {
         _confirmDialog.SetActive(false);
 
-        _canvasGroup.DOKill();
-        _canvasGroup.alpha = 0f;
-        _canvasGroup.DOFade(1f, _fadeDuration).SetLink(gameObject);
+        _canvasGroup.FadeIn(_fadeDuration);
     }
 
     /// <summary>

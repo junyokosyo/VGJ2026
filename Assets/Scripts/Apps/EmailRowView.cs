@@ -11,6 +11,9 @@ public class EmailRowView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _titleText;
     [SerializeField] private TextMeshProUGUI _subText;
 
+    [Header("丸いアイコンの文字（差出人の1文字目）。空ならアイコンなし")]
+    [SerializeField] private TextMeshProUGUI _avatarText;
+
     /// <summary>
     /// 表示を更新する（上の行と下の行）
     /// </summary>
@@ -18,5 +21,10 @@ public class EmailRowView : MonoBehaviour
     {
         _titleText.text = title;
         _subText.text = sub;
+
+        if (_avatarText != null)
+        {
+            _avatarText.text = string.IsNullOrEmpty(title) ? "" : title.Substring(0, 1);
+        }
     }
 }

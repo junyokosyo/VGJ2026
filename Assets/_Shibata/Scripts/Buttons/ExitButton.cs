@@ -1,35 +1,27 @@
 using DG.Tweening;
 using UnityEngine;
-using UnityEngine.UI;
 
-public class ExitButton : MonoBehaviour
+/// <summary>
+/// 手紙を閉じるボタン（芝田さんのもの）。手紙を消して、スマホの画面（TextsGroup）を出す。
+/// ボタンの登録・解除は土台の ButtonBehaviour が行う
+/// </summary>
+public class ExitButton : ButtonBehaviour
 {
     [SerializeField]
     private CanvasGroup TextsGroup;
     [SerializeField]
     private CanvasGroup parentCanvasGroup;
-    private Button button;
 
-    void Awake()
+    protected override void Awake()
     {
-        button = GetComponent<Button>();
+        base.Awake();
         TextsGroup.alpha = 0;
         TextsGroup.blocksRaycasts = false;
     }
 
-    void Start()
-    {
-        button.onClick.AddListener(OnExit);
-    }
-
-    private void OnDestroy()
-    {
-        button.onClick.RemoveListener(OnExit);
-    }
-
-    void OnExit()
+    protected override void OnClick()
     {
         parentCanvasGroup.DOFade(0, 1);
-        TextsGroup.DOFade(1, 1).OnComplete(() => TextsGroup.blocksRaycasts = true) ;
+        TextsGroup.DOFade(1, 1).OnComplete(() => TextsGroup.blocksRaycasts = true);
     }
 }

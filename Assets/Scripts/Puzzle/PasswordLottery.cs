@@ -18,10 +18,10 @@ public static class PasswordLottery
             for (int i = 0; i < PuzzleCodes.MonthCount; i++)
             {
                 codes.PhotoCounts[i] = Random.Range(PuzzleCodes.MinPhotoCount, PuzzleCodes.MaxPhotoCount + 1);
-                codes.MemoNumbers[i] = Random.Range(0, 10);
+                codes.MemoNumbers[i] = Random.Range(0, PuzzleCodes.MaxDigit + 1);
             }
 
-            codes.LetterNumber = Random.Range(0, 10000).ToString("D4");
+            codes.LetterNumber = Random.Range(0, PuzzleCodes.LetterNumberLimit).ToString("D" + PuzzleCodes.PasswordLength);
         }
         while (!codes.IsValid);
 

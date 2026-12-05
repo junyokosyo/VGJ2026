@@ -13,7 +13,8 @@ using UnityEngine.UI;
 /// </summary>
 public class PasswordPad : MonoBehaviour
 {
-    private const int PasswordLength = 4;
+    // 桁数は PuzzleCodes.PasswordLength（4桁）にそろえる
+    private const int PasswordLength = PuzzleCodes.PasswordLength;
 
     [Header("どのパスコードと比べるか")]
     [SerializeField] private PasswordType _type;
@@ -33,6 +34,10 @@ public class PasswordPad : MonoBehaviour
     [SerializeField] private float _shakeDuration = 0.42f;
     [SerializeField] private float _shakeStrength = 9f;
 
+    [Header("間違えたときに出す文字（空なら出さない）")]
+    [SerializeField] private TextMeshProUGUI _errorText;
+    [SerializeField] private string _wrongMessage = "パスコードが違います";
+
     private string _input = "";
     private bool _isShaking;
 
@@ -43,6 +48,7 @@ public class PasswordPad : MonoBehaviour
     {
         StopShake();
         Clear();
+        ShowError(false);
     }
 
     /// <summary>
@@ -57,6 +63,7 @@ public class PasswordPad : MonoBehaviour
 
         _input += digit.ToString();
         SoundPlayer.PlaySe(SeKind.Tap);
+        ShowError(false);
         Refresh();
 
         if (_input.Length == PasswordLength && !_isSendMode)
@@ -126,6 +133,7 @@ public class PasswordPad : MonoBehaviour
     private void Shake()
     {
         _isShaking = true;
+        ShowError(true);
 
         if (_display != null)
         {
@@ -152,6 +160,17 @@ public class PasswordPad : MonoBehaviour
         }
 
         _isShaking = false;
+    }
+
+    /// <summary>
+    /// 「パスコードが違います」を出す・消す（次に数字を押すまで出しておく）
+    /// </summary>
+    private void ShowError(bool isShown)
+    {
+        if (_errorText != null)
+        {
+            _errorText.text = isShown ? _wrongMessage : "";
+        }
     }
 
     /// <summary>

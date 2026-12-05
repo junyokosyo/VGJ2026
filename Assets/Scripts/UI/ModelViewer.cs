@@ -5,19 +5,17 @@ using UnityEngine.UI;
 /// <summary>
 /// 3D モデルを見る画面（RawImage に付ける）。専用カメラの映像を映す。
 /// 左ドラッグで回す・右ドラッグで動かす・ホイールで寄る・ダブルクリックで戻る。
-/// 操作は「目標」を変えるだけで、毎フレーム目標に近づけてなめらかに動かす
+/// 操作は「目標」を変えるだけで、毎フレーム目標に近づけてなめらかに動かす。
+/// カメラと回す軸はシーンの物なので、BirdModelApp が起動時に Bind で渡す（つながる前は何もしない）
 /// </summary>
 [RequireComponent(typeof(RawImage))]
 public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IScrollHandler, IPointerClickHandler
 {
     private const int MinTextureSize = 256;
 
-    [Header("参照")]
+    [Header("参照（ふだんは BirdModelApp が Bind で入れる）")]
     [SerializeField] private Camera _viewCamera;
     [SerializeField] private Transform _pivot;
-
-    [Header("参照が空のときに探す置き場")]
-    [SerializeField] private string _stageName = "BirdStage";
 
     [Header("なめらかさ（大きいほどきびきび）")]
     [SerializeField] private float _smoothing = 12f;
@@ -60,13 +58,44 @@ public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     public Transform Pivot => _pivot;
 
     /// <summary>
-    /// 最初の向き・位置・近さを覚える
+    /// カメラと回す軸がつながっているか
+    /// </summary>
+    private bool HasStage => _viewCamera != null && _pivot != null;
+
+    /// <summary>
+    /// 自分の RawImage を覚える。カメラと軸がもうつながっていれば、最初の向きも覚える
     /// </summary>
     private void Awake()
     {
         _rawImage = GetComponent<RawImage>();
-        FindStageIfMissing();
 
+        if (HasStage)
+        {
+            CaptureBase();
+        }
+    }
+
+    /// <summary>
+    /// カメラと回す軸をつなぐ（BirdModelApp が起動時に呼ぶ）。つないだ時点の向き・位置・近さを「最初の状態」として覚える
+    /// </summary>
+    public void Bind(Camera viewCamera, Transform pivot)
+    {
+        if (viewCamera == null || pivot == null)
+        {
+            Debug.LogWarning("[ModelViewer] カメラか回す軸が空なので、つなげません", this);
+            return;
+        }
+
+        _viewCamera = viewCamera;
+        _pivot = pivot;
+        CaptureBase();
+    }
+
+    /// <summary>
+    /// 今の向き・位置・近さを「最初の状態」として覚えて、そこに合わせる
+    /// </summary>
+    private void CaptureBase()
+    {
         _baseRotation = _pivot.rotation;
         _basePosition = _pivot.position;
         _baseFieldOfView = _viewCamera.fieldOfView;
@@ -74,39 +103,15 @@ public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     }
 
     /// <summary>
-    /// 参照が空なら BirdStage から探す（プレハブはシーンを参照できないため）
-    /// </summary>
-    private void FindStageIfMissing()
-    {
-        if (_viewCamera != null && _pivot != null)
-        {
-            return;
-        }
-
-        GameObject stage = GameObject.Find(_stageName);
-
-        if (stage == null)
-        {
-            Debug.LogError($"[ModelViewer] シーンに {_stageName} が見つかりません");
-            return;
-        }
-
-        if (_viewCamera == null)
-        {
-            _viewCamera = stage.GetComponentInChildren<Camera>(true);
-        }
-
-        if (_pivot == null)
-        {
-            _pivot = stage.transform.Find("Pivot");
-        }
-    }
-
-    /// <summary>
     /// 表示サイズの映像を作ってカメラを動かす
     /// </summary>
     private void OnEnable()
     {
+        if (!HasStage)
+        {
+            return;
+        }
+
         Canvas.ForceUpdateCanvases();
         Rect rect = ((RectTransform)transform).rect;
         float scale = _rawImage.canvas != null ? _rawImage.canvas.scaleFactor : 1f;
@@ -125,6 +130,11 @@ public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     /// </summary>
     private void OnDisable()
     {
+        if (!HasStage)
+        {
+            return;
+        }
+
         _viewCamera.enabled = false;
         _viewCamera.targetTexture = null;
         _rawImage.texture = null;
@@ -142,6 +152,11 @@ public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     /// </summary>
     private void Update()
     {
+        if (!HasStage)
+        {
+            return;
+        }
+
         if (!_isDragging && _velocity.sqrMagnitude > 0.0001f)
         {
             Rotate(_velocity);
@@ -170,6 +185,11 @@ public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     /// </summary>
     public void OnDrag(PointerEventData eventData)
     {
+        if (!HasStage)
+        {
+            return;
+        }
+
         if (_isPanning)
         {
             Pan(eventData.delta);
@@ -231,6 +251,11 @@ public class ModelViewer : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     /// </summary>
     public void SnapToBase()
     {
+        if (!HasStage)
+        {
+            return;
+        }
+
         ResetView();
         _pivot.rotation = _baseRotation;
         _pivot.position = _basePosition;

@@ -18,12 +18,40 @@ public class PhoneNavigator : MonoBehaviour
     [Header("アプリ（AppBase を継承したもの）")]
     [SerializeField] private List<AppBase> _apps = new();
 
+    [Header("アプリに渡すシーンの物（アプリはプレハブなので、シーンの物はここから渡す）")]
+    [SerializeField] private ModelStage _birdStage;
+
     private AppBase _currentApp;
+
+    /// <summary>
+    /// ゲーム全体の流れ（アプリはここから使う。例：Messaging がエンディングへ進むとき）
+    /// </summary>
+    public GameManager GameManager => _gameManager;
+
+    /// <summary>
+    /// 鳥の 3D の置き場（カメラ・回す軸・手紙の裏の文字）。3D Bird Model アプリが使う
+    /// </summary>
+    public ModelStage BirdStage => _birdStage;
 
     /// <summary>
     /// 今開いているアプリ（ホームやロック画面のときは null）
     /// </summary>
     public AppBase CurrentApp => _currentApp;
+
+    /// <summary>
+    /// 各アプリに自分を渡す（アプリはここからシーンの物を使う）。
+    /// アプリが開かれるのは起動が終わってからなので、Awake で渡しておけば間に合う
+    /// </summary>
+    private void Awake()
+    {
+        foreach (AppBase app in _apps)
+        {
+            if (app != null)
+            {
+                app.Init(this);
+            }
+        }
+    }
 
     /// <summary>
     /// GameManager のイベントを受け取れるようにして、何も出していない（黒い）画面から始める。

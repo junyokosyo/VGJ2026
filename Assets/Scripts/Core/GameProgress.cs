@@ -53,7 +53,7 @@ public static class GameProgress
     public static string[] MemoOrder => (string[])Data.MemoOrder.Clone();
 
     /// <summary>
-    /// Email で開いていたタブ（"inbox" か "drafts"）
+    /// Email で開いていたタブ（SaveData.InboxTab か SaveData.DraftsTab）
     /// </summary>
     public static string EmailTab => Data.EmailTab;
 

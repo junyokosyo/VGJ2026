@@ -14,10 +14,8 @@ public class MessagingApp : AppBase
     private const float LockerTypingSeconds = 1.5f;
     private const float ReplyTypingSeconds = 1.8f;
     private const float AutoAdvanceSeconds = 2.6f;
-    private const string TypingText = "・・・";
 
     [Header("参照")]
-    [SerializeField] private GameManager _gameManager;
     [SerializeField] private MessagingData _data;
 
     [Header("会話")]
@@ -42,6 +40,18 @@ public class MessagingApp : AppBase
     [SerializeField] private GameObject _historyPadSheet;
     [SerializeField] private GameObject _sendPadSheet;
 
+    [Header("文字を入れる場所（開くたびに MessagingData の文字を入れる。空の枠は飛ばす）")]
+    [SerializeField] private TextMeshProUGUI _contactText;
+    [SerializeField] private TextMeshProUGUI _vaultTitleText;
+    [SerializeField] private TextMeshProUGUI _vaultButtonText;
+    [SerializeField] private TextMeshProUGUI _openedVaultTitleText;
+    [SerializeField] private TextMeshProUGUI _historyTitleText;
+    [SerializeField] private TextMeshProUGUI _historyBackText;
+    [SerializeField] private TextMeshProUGUI _choiceButtonText;
+    [SerializeField] private TextMeshProUGUI _sendOpenButtonText;
+    [SerializeField] private TextMeshProUGUI _historyPadTitleText;
+    [SerializeField] private TextMeshProUGUI _sendPadTitleText;
+
     private bool _isLockerTyping;
     private bool _isReplyTyping;
     private Tween _waitTween;
@@ -52,6 +62,7 @@ public class MessagingApp : AppBase
     protected override void OnOpened()
     {
         GameProgress.SetFlag(ProgressFlag.MessagingSeen);
+        ApplyTexts();
         CloseSheets();
         _historyView.SetActive(false);
         Refresh();
@@ -109,7 +120,7 @@ public class MessagingApp : AppBase
     /// </summary>
     public void OpenHistory()
     {
-        ClearChildren(_historyContent);
+        _historyContent.DestroyChildren();
 
         foreach (ChatLine line in _data.History)
         {
@@ -163,13 +174,8 @@ public class MessagingApp : AppBase
     {
         _waitTween?.Kill();
 
-        // プレハブにすると、シーンの GameManager への参照が外れるので、空ならシーンから探す
-        if (_gameManager == null)
-        {
-            _gameManager = FindAnyObjectByType<GameManager>();
-        }
-
-        _gameManager.EndGame(GameProgress.Ending);
+        // GameManager はシーンの物なので、PhoneNavigator から受け取ったものを使う
+        Navigator.GameManager.EndGame(GameProgress.Ending);
     }
 
     /// <summary>
@@ -210,7 +216,7 @@ public class MessagingApp : AppBase
         _vaultOpen.SetActive(hasHistory);
 
         // 会話（上から順に）
-        ClearChildren(_chatContent);
+        _chatContent.DestroyChildren();
 
         foreach (string text in _data.Today)
         {
@@ -224,7 +230,7 @@ public class MessagingApp : AppBase
 
         if (hasLockerHint)
         {
-            AddBubble(_chatContent, _isLockerTyping ? TypingText : string.Join("\n", _data.Locker), false);
+            AddBubble(_chatContent, _isLockerTyping ? _data.TypingText : string.Join("\n", _data.Locker), false);
         }
 
         if (GameProgress.SentNumber != "")
@@ -236,7 +242,7 @@ public class MessagingApp : AppBase
         {
             if (_isReplyTyping)
             {
-                AddBubble(_chatContent, TypingText, false);
+                AddBubble(_chatContent, _data.TypingText, false);
             }
             else
             {
@@ -252,6 +258,34 @@ public class MessagingApp : AppBase
         _sendOpenButton.SetActive(hasLockerHint && !_isLockerTyping && ending == EndingType.None);
         _endButton.SetActive(ending != EndingType.None && !_isReplyTyping);
         _endButtonLabel.text = ending == EndingType.True ? _data.ToOpenButton : _data.ToEndButton;
+    }
+
+    /// <summary>
+    /// 見出しやボタンの文字を、MessagingData の文字にする（インスペクターで直した文字がそのまま画面に出る）
+    /// </summary>
+    private void ApplyTexts()
+    {
+        SetText(_contactText, _data.Contact);
+        SetText(_vaultTitleText, _data.VaultTitle);
+        SetText(_vaultButtonText, _data.VaultButton);
+        SetText(_openedVaultTitleText, _data.OpenedVaultTitle);
+        SetText(_historyTitleText, _data.PastTitle);
+        SetText(_historyBackText, _data.HistoryBackButton);
+        SetText(_choiceButtonText, _data.Choice);
+        SetText(_sendOpenButtonText, _data.SendButton);
+        SetText(_historyPadTitleText, _data.HistoryPadTitle);
+        SetText(_sendPadTitleText, _data.SendPadTitle);
+    }
+
+    /// <summary>
+    /// 文字を入れる（枠が空なら何もしない）
+    /// </summary>
+    private static void SetText(TextMeshProUGUI target, string text)
+    {
+        if (target != null)
+        {
+            target.text = text;
+        }
     }
 
     /// <summary>
@@ -278,16 +312,5 @@ public class MessagingApp : AppBase
         ChatBubbleView bubble = Instantiate(_bubbleTemplate, parent);
         bubble.gameObject.SetActive(true);
         bubble.Show(text, isMine);
-    }
-
-    /// <summary>
-    /// 中身をすべて消す
-    /// </summary>
-    private void ClearChildren(Transform parent)
-    {
-        foreach (Transform child in parent)
-        {
-            Destroy(child.gameObject);
-        }
     }
 }

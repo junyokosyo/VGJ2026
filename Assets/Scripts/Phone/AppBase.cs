@@ -2,7 +2,9 @@ using UnityEngine;
 
 /// <summary>
 /// スマホのアプリの共通部分。各アプリはこれを継承して作る。
-/// アプリの画面（パネル）のルートのオブジェクトに付ける
+/// アプリの画面（パネル）のルートのオブジェクトに付ける。
+/// アプリはプレハブなので、シーンの物（GameManager や 3D の置き場）を直接つなげない。
+/// シーンの物は、起動時に PhoneNavigator が Init で渡すので、Navigator から使う
 /// </summary>
 public abstract class AppBase : MonoBehaviour
 {
@@ -13,6 +15,21 @@ public abstract class AppBase : MonoBehaviour
     /// このアプリの種類
     /// </summary>
     public AppId AppId => _appId;
+
+    /// <summary>
+    /// このアプリを管理している PhoneNavigator（Init のあとから使える）。
+    /// GameManager などシーンの物は Navigator.GameManager のように、ここから使う
+    /// </summary>
+    protected PhoneNavigator Navigator { get; private set; }
+
+    /// <summary>
+    /// PhoneNavigator を覚える。PhoneNavigator が起動時（Awake）に1回だけ呼ぶ
+    /// </summary>
+    public void Init(PhoneNavigator navigator)
+    {
+        Navigator = navigator;
+        OnInit();
+    }
 
     /// <summary>
     /// アプリを開く。PhoneNavigator だけが呼ぶ
@@ -30,6 +47,13 @@ public abstract class AppBase : MonoBehaviour
     {
         OnClosed();
         gameObject.SetActive(false);
+    }
+
+    /// <summary>
+    /// Init のあとに1回だけ呼ばれる。シーンの物を受け取って準備するのに使う（3D の置き場をつなぐなど）
+    /// </summary>
+    protected virtual void OnInit()
+    {
     }
 
     /// <summary>

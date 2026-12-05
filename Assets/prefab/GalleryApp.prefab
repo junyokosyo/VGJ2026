@@ -253,7 +253,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.047058824, g: 0.05490196, b: 0.07450981, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -330,7 +330,11 @@ MonoBehaviour:
   - "\u30D6\u30EC\u3066\u3044\u305F\u308A\u3001\u3046\u307E\u304F\u64AE\u308C\u3066\u3044\u306A\u3044\u5199\u771F\u3002"
   _thumbnailBackColor: {r: 0.105882354, g: 0.11764706, b: 0.14901961, a: 1}
   _tileSprite: {fileID: 21300000, guid: 33646e8653457b94e9877978008a2887, type: 3}
+  _monthLabelColor: {r: 0.92156863, g: 0.9098039, b: 0.88235295, a: 1}
   _dayFontSize: 22
+  _showDays: 1
+  _dayOutlinePixels: 1.6
+  _dayOutlineColor: {r: 0, g: 0, b: 0, a: 0.8627451}
 --- !u!1 &1622864901713122681
 GameObject:
   m_ObjectHideFlags: 0
@@ -1516,7 +1520,7 @@ GameObject:
   - component: {fileID: 2993080419590720225}
   - component: {fileID: 4318878414059898685}
   - component: {fileID: 3953635200761939661}
-  - component: {fileID: 2396091370790109601}
+  - component: {fileID: 1215905273157912616}
   m_Layer: 5
   m_Name: Months
   m_TagString: Untagged
@@ -1599,7 +1603,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 0
   m_VerticalFit: 2
---- !u!114 &2396091370790109601
+--- !u!114 &1215905273157912616
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -19,5 +19,9 @@ public enum ProgressFlag
     MessagingSeen,
 
     /// <summary>エンディングにたどり着いた</summary>
-    Ended
+    Ended,
+
+    /// <summary>Email を一度開いた（ホームの Email のアイコンが既読の絵になる）。
+    /// シーンには番号で保存されるので、新しいフラグはいつもいちばん最後に足す</summary>
+    EmailSeen
 }

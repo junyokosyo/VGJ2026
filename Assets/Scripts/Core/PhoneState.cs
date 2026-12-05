@@ -9,7 +9,7 @@ public enum PhoneState
     /// <summary>起動の演出中</summary>
     Booting,
 
-    /// <summary>起動中で操作できる（30秒が進む）</summary>
+    /// <summary>起動中で操作できる（電池の残り時間が進む）</summary>
     Running,
 
     /// <summary>電源が落ちる演出中</summary>

@@ -5,8 +5,8 @@ using UnityEngine.UI;
 /// <summary>
 /// スマホ全体の演出（デモ v0.11 と同じ動き）。Phone に付ける。
 /// ・起動したとき：ステータスバーがふわっと出る
-/// ・残り5%：上から「バッテリー残量が少なくなっています」の通知が出る（起動ごとに1回）
-/// ・最後の1%（残り4秒）：画面がときどきチラつく
+/// ・残りわずか（Battery の Low Percent 以下）：上から「バッテリー残量が少なくなっています」の通知が出る（起動ごとに1回）
+/// ・最後の1%（_flickerPercent 以下）：画面がときどきチラつく
 /// ・電源が落ちるとき：ブラウン管のように、横一本の線に縮んで白く光り、点になって消える。
 ///   縮み始めると同時に、画面の後ろを黒にする（スマホの絵の壁紙が見えないように）。次に起動するときに戻す
 /// </summary>
@@ -14,7 +14,6 @@ public class PhoneEffects : MonoBehaviour
 {
     [Header("参照")]
     [SerializeField] private GameManager _gameManager;
-    [SerializeField] private Timer _timer;
     [SerializeField] private Battery _battery;
 
     [Header("スマホの画面（Screen と、その CanvasGroup）")]
@@ -30,9 +29,8 @@ public class PhoneEffects : MonoBehaviour
     [Header("ステータスバー")]
     [SerializeField] private CanvasGroup _statusBar;
 
-    [Header("残りわずかの通知")]
+    [Header("残りわずかの通知（出すタイミングは Battery の Low Percent で決まる）")]
     [SerializeField] private RectTransform _lowBatteryBanner;
-    [SerializeField] private int _lowPercent = 5;
     [SerializeField] private float _bannerShowSeconds = 3.4f;
     [SerializeField] private float _bannerTop = 10f;
 
@@ -40,6 +38,9 @@ public class PhoneEffects : MonoBehaviour
     [SerializeField] private float _statusBarFadeDuration = 0.35f;
     [SerializeField] private float _crtDuration = 0.62f;
     [SerializeField] private float _flickerCycle = 1.3f;
+
+    [Header("この%以下になったら画面がチラつく")]
+    [SerializeField] private int _flickerPercent = 1;
 
     private Vector2 _screenBasePosition;
     private float _bannerHiddenY;
@@ -98,13 +99,13 @@ public class PhoneEffects : MonoBehaviour
             return;
         }
 
-        if (!_hasWarned && _battery.Percent > 0 && _battery.Percent <= _lowPercent)
+        if (!_hasWarned && _battery.IsLow)
         {
             _hasWarned = true;
             ShowBanner();
         }
 
-        bool isDying = _timer.RemainingTime <= _timer.Duration / 10f;
+        bool isDying = _battery.CurrentPercent <= _flickerPercent;
 
         if (isDying)
         {
@@ -179,7 +180,7 @@ public class PhoneEffects : MonoBehaviour
         _screen.localScale = Vector3.one;
         _screen.anchoredPosition = _screenBasePosition;
         _screenGroup.alpha = 1f;
-        SetFlashAlpha(0f);
+        _flash.SetAlpha(0f);
         _isFlickering = false;
     }
 
@@ -265,15 +266,5 @@ public class PhoneEffects : MonoBehaviour
         image.color = Color.black;
         image.raycastTarget = false;
         return image;
-    }
-
-    /// <summary>
-    /// 白く光らせる画像の濃さを変える
-    /// </summary>
-    private void SetFlashAlpha(float alpha)
-    {
-        Color color = _flash.color;
-        color.a = alpha;
-        _flash.color = color;
     }
 }
